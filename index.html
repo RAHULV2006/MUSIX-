@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSIX</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL STYLES & DESIGN SYSTEM --- */
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #121212;
+            --bg-tertiary: #242424;
+            --primary-accent: #00BFFF; 
+            --text-primary: #FFFFFF;
+            --text-secondary: #b3b3b3;
+            --border-color: #282828;
+            --hover-highlight: rgba(0, 191, 255, 0.2);
+        }
+
+        body.light-mode {
+            --bg-primary: #F0F2F5;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #E4E6EB;
+            --text-primary: #050505;
+            --text-secondary: #65676B;
+            --border-color: #CED0D4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            overflow: hidden;
+            background: url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+            position: relative;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: -1;
+            transition: background-color 0.3s;
+        }
+
+        body.light-mode::before {
+             background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+
+        .vibe-matrix-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr 260px;
+            grid-template-rows: 1fr auto;
+            grid-template-areas:
+                "sidebar-left main-content sidebar-right"
+                "player-bar player-bar player-bar";
+            height: 100vh;
+            width: 100vw;
+            background: rgba(0,0,0,0.3);
+            transition: background-color 0.3s;
+        }
+        body.light-mode .vibe-matrix-layout {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .sidebar {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            border-right: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        body.light-mode .sidebar {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar-right { border-right: none; border-left: 1px solid var(--border-color); }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: url('https://cdn.wallpapersafari.com/32/98/IoTfMu.jpg') no-repeat center center/cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 5px 0;
+            margin-bottom: 20px;
+        }
+        .logo-svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--primary-accent);
+        }
+        .logo {
+            font-family: 'Great Vibes', cursive;
+            font-size: 42px;
+            font-weight: 500;
+            text-align: center;
+            color: var(--primary-accent);
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: none;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-menu, .library-list, .playlist-list, .options-list { list-style: none; }
+
+        .nav-menu a, .library-list a, .playlist-list a, .options-list a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 10px 5px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .nav-menu a i, .library-list a i, .options-list a i { width: 20px; text-align: center; }
+
+        .nav-menu a:hover, .library-list a:hover, .playlist-list a:hover, .options-list a:hover,
+        .nav-menu a.active, .library-list a.active, .playlist-list a.active, .options-list a.active {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+        
+        .create-playlist-btn {
+            background: none;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .create-playlist-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--text-primary);
+            background-color: var(--hover-highlight);
+        }
+
+        .main-content { grid-area: main-content; overflow-y: auto; }
+        .content-view { display: none; }
+        .content-view.active { display: block; }
+
+        .search-bar-container {
+            padding: 20px 40px 0;
+            position: sticky;
+            top: 0;
+            background: rgba(18, 18, 18, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+         body.light-mode .search-bar-container {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            width: 100%;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-primary);
+            padding: 10px 20px 10px 45px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px var(--hover-highlight);
+        }
+        .search-bar .fa-search {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .main-header {
+            padding: 20px 40px 40px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            z-index: 1;
+        }
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.8) 100%);
+            z-index: -1;
+        }
+        body.light-mode .main-header::before {
+             background: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.8) 100%);
+        }
+        .main-header .header-content { display: flex; align-items: center; gap: 20px; }
+        .main-header .header-content img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .main-header h2, .main-header p { position: relative; z-index: 1; }
+        .main-header h2 { font-size: 32px; font-weight: 700; text-shadow: 2px 2px 8px #000; }
+        .main-header p { color: var(--text-secondary); margin-top: 8px; text-shadow: 1px 1px 4px #000; }
+        body.light-mode .main-header h2, body.light-mode .main-header p { text-shadow: 1px 1px 4px rgba(0,0,0,0.2); }
+
+        .song-list-container { padding: 20px 40px; }
+        .song-list { list-style: none; }
+        .song-item {
+            display: grid;
+            grid-template-columns: 50px 1fr 1fr auto;
+            align-items: center;
+            gap: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .song-item-more {
+            color: var(--text-secondary);
+            font-size: 18px;
+            justify-self: end;
+            padding: 5px 10px;
+            border-radius: 50%;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .song-item-more:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+        .song-item:hover { background-color: var(--hover-highlight); }
+        .song-item.playing { background-color: var(--primary-accent); color: var(--text-primary); }
+        .song-item.playing .song-item-artist, .song-item.playing .song-item-duration { color: #eee; }
+        body.light-mode .song-item.playing .song-item-artist, body.light-mode .song-item.playing .song-item-duration { color: #333; }
+        .song-item img { width: 45px; height: 45px; border-radius: 6px; object-fit: cover; }
+        
+        .song-item-details h4 {
+            font-weight: 500;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+        }
+        
+        .song-item-details p, .song-item-artist, .song-item-duration { color: var(--text-secondary); font-size: 14px; }
+        .song-item-duration { justify-self: end; }
+        
+        .grid-container {
+            padding: 20px 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+        .grid-item {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .grid-item:hover {
+            background-color: var(--hover-highlight);
+        }
+        .grid-item img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .grid-item h4 {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .grid-item p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .artist-item img { border-radius: 50%; }
+
+        .placeholder-page {
+            padding: 40px;
+            text-align: center;
+        }
+        .placeholder-page i {
+            font-size: 48px;
+            color: var(--primary-accent);
+            margin-bottom: 20px;
+        }
+
+        #premium-view .grid-container {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+        .premium-package {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-tertiary);
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .premium-package:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-accent);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .premium-package.best-value {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 20px var(--hover-highlight);
+        }
+        .premium-package h3 { font-size: 20px; margin-bottom: 10px; }
+        .premium-package .price { font-size: 28px; font-weight: 700; margin-bottom: 5px; color: var(--primary-accent); }
+        .premium-package .per-month { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+        .premium-package ul { list-style: none; margin-bottom: 25px; text-align: left; }
+        .premium-package ul li { margin-bottom: 10px; }
+        .premium-package ul li i { margin-right: 10px; color: var(--primary-accent); }
+        .subscribe-btn {
+            background-color: var(--primary-accent);
+            color: var(--text-primary);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .subscribe-btn:hover { transform: scale(1.05); }
+
+        .payment-form { padding: 0 40px; max-width: 500px; margin: 0 auto; }
+        .payment-form .form-group { margin-bottom: 15px; }
+        .payment-form label { display: block; margin-bottom: 5px; color: var(--text-secondary); }
+        .payment-form input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+        }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        .pay-btn {
+            width: 100%;
+            background-color: var(--primary-accent);
+            color: var(--text-primary);
+            border: none;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .pay-btn:hover { opacity: 0.9; }
+
+        .profile-header { text-align: center; padding: 40px; }
+        .profile-header img { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 15px; border: 3px solid var(--primary-accent); }
+        .profile-options { padding: 0 40px; }
+        .profile-options a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: var(--bg-tertiary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: background-color 0.2s ease;
+        }
+        .profile-options a:hover { background-color: var(--hover-highlight); }
+        .profile-options a i { font-size: 20px; color: var(--primary-accent); width: 25px; text-align: center; }
+
+        .settings-list { padding: 20px 40px; }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .setting-item label { font-size: 16px; }
+        .setting-item p { color: var(--text-secondary); font-size: 14px; }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 28px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider { background-color: var(--primary-accent); }
+        input:checked + .toggle-slider:before { transform: translateX(22px); }
+        
+        #ai-help-view .chat-container { padding: 20px 40px; }
+        #ai-help-view .chat-box { height: 300px; background: var(--bg-tertiary); border-radius: 8px; padding: 15px; margin-bottom: 15px; overflow-y: auto;}
+        #ai-help-view .chat-input { display: flex; gap: 10px; }
+        #ai-help-view .chat-input input { flex-grow: 1; }
+        
+        .premium-section {
+            background: linear-gradient(45deg, #0077b6, #00bfff);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .premium-section .fa-gem { font-size: 28px; margin-bottom: 10px; }
+        .premium-section h4 { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+        .premium-section p { font-size: 14px; color: rgba(255, 255, 255, 0.8); margin-bottom: 15px; }
+        .premium-btn {
+            background-color: #fff;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.5);
+        }
+        .premium-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 191, 255, 0.8);
+        }
+
+        .friends-activity-list { list-style: none; }
+        .friend-activity-item { 
+            display: flex; gap: 15px; margin-bottom: 20px; align-items: center;
+            cursor: pointer; padding: 5px; border-radius: 8px; transition: background-color 0.2s ease;
+        }
+        .friend-activity-item:hover { background-color: var(--bg-tertiary); }
+        .friend-activity-item img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .friend-info h4 { font-size: 15px; font-weight: 600; }
+        .friend-info p { font-size: 13px; color: var(--text-secondary); }
+        .friend-info p i { margin-right: 5px; color: var(--primary-accent); }
+
+        /* --- PLAYER BAR --- */
+        .player-bar {
+            grid-area: player-bar;
+            background-color: rgba(18, 18, 18, 0.8);
+            border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            align-items: center;
+            padding: 15px 25px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+         body.light-mode .player-bar {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        .player-song-info { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .player-album-art { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; }
+        .player-song-details h4 { font-weight: 600; }
+        .player-song-details p { font-size: 13px; color: var(--text-secondary); }
+        .player-controls-main { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .controls { display: flex; align-items: center; gap: 20px; }
+        .control-btn { background: none; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; transition: all 0.2s ease; }
+        .control-btn:hover { color: var(--text-primary); transform: scale(1.1); }
+        .play-btn { background-color: var(--text-primary); color: #000; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; }
+        .play-btn:hover { transform: scale(1.05); }
+        body.light-mode .play-btn { background-color: var(--text-primary); color: #fff;}
+        .progress-container { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 450px; }
+        .time-stamp { font-size: 12px; color: var(--text-secondary); }
+        .progress-bar { flex-grow: 1; background-color: var(--bg-tertiary); height: 4px; border-radius: 4px; cursor: pointer; }
+        .progress { background-color: var(--primary-accent); height: 100%; width: 0%; border-radius: 4px; }
+        
+        .notification { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background-color: var(--primary-accent); color: white; padding: 15px 25px; border-radius: 8px; z-index: 1000; font-size: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: fadeInOut 3s ease-in-out; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0; transform: translate(-50%, 10px); } 10%, 90% { opacity: 1; transform: translate(-50%, 0); } }
+
+        /* --- Full Screen Player & Options Popup --- */
+        #full-screen-player { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(20px); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        #full-screen-player.active { display: flex; }
+        #fs-minimize { position: absolute; top: 20px; left: 20px; font-size: 24px; cursor: pointer; }
+        #fs-album-art { width: 300px; height: 300px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 20px; }
+        #fs-song-details { text-align: center; margin-bottom: 20px; }
+        #fs-song-details h2 { font-size: 28px; }
+        #fs-song-details p { font-size: 18px; color: var(--text-secondary); }
+        #fs-controls .play-btn { width: 60px; height: 60px; font-size: 24px; }
+        #fs-controls .control-btn { font-size: 22px; }
+        .lyrics-toggle { margin-top: 20px; padding: 10px 20px; border-radius: 20px; border: 1px solid var(--text-secondary); background: none; color: var(--text-secondary); cursor: pointer; }
+        .lyrics-toggle:hover { background: var(--hover-highlight); color: var(--text-primary); }
+        #lyrics-container { margin-top: 20px; height: 150px; overflow-y: auto; text-align: center; color: var(--text-secondary); display: none; }
+        
+        .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 101; display: none; justify-content: center; align-items: flex-end; }
+        .popup-overlay.active { display: flex; }
+        .popup-menu { background-color: var(--bg-tertiary); width: 100%; max-width: 400px; border-radius: 15px 15px 0 0; padding: 10px; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .popup-header { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid var(--border-color); }
+        .popup-header img { width: 50px; height: 50px; border-radius: 6px; }
+        .popup-menu ul { list-style: none; }
+        .popup-menu ul li a { display: flex; align-items: center; gap: 15px; padding: 15px; text-decoration: none; color: var(--text-primary); }
+        .popup-menu ul li a:hover { background-color: var(--hover-highlight); }
+        .popup-menu ul li a i { width: 20px; text-align: center; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+<div class="vibe-matrix-layout">
+    <nav class="sidebar sidebar-left">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50,5 C74.85,5 95,25.15 95,50 C95,74.85 74.85,95 50,95 C25.15,95 5,74.85 5,50 C5,25.15 25.15,5 50,5 Z M50,15 C30.7,15 15,30.7 15,50 C15,69.3 30.7,85 50,85 C69.3,85 85,69.3 85,50 C85,30.7 69.3,15 50,15 Z M50,30 A20,20 0 1,1 50,70 A20,20 0 0,1 50,30 Z"/></svg>
+                <h1 class="logo">Musix</h1>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active" data-view="home-view"><i class="fas fa-home"></i><span>Home</span></a></li>
+        </ul>
+        <div class="library-section">
+            <h2 class="section-title">Your Library</h2>
+            <ul class="library-list">
+                <li><a href="#" class="library-link" data-view="artists-view"><i class="fas fa-microphone-alt"></i><span>Artists</span></a></li>
+                <li><a href="#" class="library-link" data-view="albums-view"><i class="fas fa-compact-disc"></i><span>Albums</span></a></li>
+                <li><a href="#" class="library-link" data-view="playlist-view" data-playlist="likedSongs"><i class="fas fa-heart"></i><span>Liked Songs</span></a></li>
+            </ul>
+        </div>
+        <div class="playlist-section">
+            <h2 class="section-title">Playlists</h2>
+            <ul class="playlist-list">
+                <li><a href="#" class="playlist-link" data-playlist="trendingNow">Trending Now</a></li>
+                <li><a href="#" class="playlist-link" data-playlist="anirudhHits">Anirudh Hits</a></li>
+                <li><a href="#" class="playlist-link" data-playlist="ilaiyaraajaHits">Ilaiyaraaja Hits</a></li>
+                <li><a href="#" class="playlist-link" data-playlist="theWeekndHits">The Weeknd Hits</a></li>
+                <li><a href="#" class="playlist-link" data-playlist="zimmerHits">Hans Zimmer Hits</a></li>
+            </ul>
+        </div>
+        <button class="create-playlist-btn" id="create-playlist-btn"><i class="fas fa-plus"></i> Create Playlist</button>
+    </nav>
+
+    <main class="main-content">
+        <div class="search-bar-container">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="What do you want to listen to?">
+            </div>
+        </div>
+        <div id="home-view" class="content-view active">
+            <header class="main-header" id="home-header">
+                <div class="header-content">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=50&h=50&fit=crop&q=80" alt="User Avatar">
+                    <div>
+                        <h2>Here's Your Vibe Check</h2>
+                        <p>Discover your next favorite track.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="song-list-container">
+                <ul id="home-song-list" class="song-list"></ul>
+            </div>
+        </div>
+        <div id="playlist-view" class="content-view">
+            <header class="main-header" id="playlist-header">
+                <div class="header-content">
+                     <img id="playlist-director-img" src="" alt="Music Director">
+                    <div>
+                        <h2 id="playlist-header-title">Playlist</h2>
+                        <p id="playlist-header-desc">Your curated list of tracks.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="song-list-container">
+                <ul id="playlist-song-list" class="song-list"></ul>
+            </div>
+        </div>
+        <div id="artists-view" class="content-view">
+            <header class="main-header"><h2>Artists</h2></header>
+            <div id="artists-grid-container" class="grid-container"></div>
+        </div>
+        <div id="albums-view" class="content-view">
+            <header class="main-header"><h2>Albums</h2></header>
+            <div id="albums-grid-container" class="grid-container"></div>
+        </div>
+        <div id="premium-view" class="content-view">
+             <header class="main-header"><h2>Go Premium</h2></header>
+             <div class="grid-container">
+                 <div class="premium-package">
+                     <h3>Monthly</h3>
+                     <p class="price">$9.99</p>
+                     <p class="per-month">per month</p>
+                     <ul>
+                         <li><i class="fas fa-check"></i> Ad-free listening</li>
+                         <li><i class="fas fa-check"></i> Unlimited skips</li>
+                         <li><i class="fas fa-check"></i> Listen offline</li>
+                     </ul>
+                     <button class="subscribe-btn">Subscribe</button>
+                 </div>
+                 <div class="premium-package best-value">
+                     <h3>Annual</h3>
+                     <p class="price">$99.99</p>
+                     <p class="per-month">per year (Save 16%)</p>
+                      <ul>
+                         <li><i class="fas fa-check"></i> All monthly features</li>
+                         <li><i class="fas fa-check"></i> Early access to new music</li>
+                         <li><i class="fas fa-check"></i> High-quality audio</li>
+                     </ul>
+                     <button class="subscribe-btn">Subscribe</button>
+                 </div>
+                  <div class="premium-package">
+                     <h3>Student</h3>
+                     <p class="price">$4.99</p>
+                     <p class="per-month">per month</p>
+                      <ul>
+                         <li><i class="fas fa-check"></i> All monthly features</li>
+                         <li><i class="fas fa-times"></i> Early access</li>
+                         <li><i class="fas fa-check"></i> High-quality audio</li>
+                     </ul>
+                     <button class="subscribe-btn">Subscribe</button>
+                 </div>
+             </div>
+        </div>
+        <div id="payment-view" class="content-view">
+            <header class="main-header"><h2>Complete Your Purchase</h2></header>
+            <form class="payment-form">
+                <div class="form-group">
+                    <label for="card-name">Name on Card</label>
+                    <input type="text" id="card-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="card-number">Card Number</label>
+                    <input type="text" id="card-number" placeholder="•••• •••• •••• ••••" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expiry-date">Expiry Date</label>
+                        <input type="text" id="expiry-date" placeholder="MM / YY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cvc">CVC</label>
+                        <input type="text" id="cvc" placeholder="•••" required>
+                    </div>
+                </div>
+                <button type="submit" class="pay-btn">Pay Now</button>
+            </form>
+        </div>
+        <div id="profile-view" class="content-view">
+            <div class="profile-header">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&h=120&fit=crop&q=80" alt="User Avatar">
+                <h2>Your Vibe</h2>
+                <p>your.vibe@musix.com</p>
+            </div>
+            <div class="profile-options">
+                <a href="#"><i class="fas fa-edit"></i> Edit Profile</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> Account Settings</a>
+                <a href="#"><i class="fas fa-user-secret"></i> Privacy</a>
+                <a href="#"><i class="fas fa-bell"></i> Notification Settings</a>
+            </div>
+        </div>
+        <div id="settings-view" class="content-view">
+            <header class="main-header"><h2>Settings</h2></header>
+            <div class="settings-list">
+                <div class="setting-item">
+                    <div>
+                        <label>Audio Quality</label>
+                        <p>Set your streaming and download quality</p>
+                    </div>
+                    <select><option>Automatic</option><option>High</option><option>Normal</option><option>Low</option></select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <label>Explicit Content</label>
+                        <p>Allow playback of explicit content</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                 <div class="setting-item">
+                    <div>
+                        <label>Language</label>
+                        <p>Choose your app language</p>
+                    </div>
+                    <select id="language-select"><option>English</option><option>Tamil</option><option>Spanish</option></select>
+                </div>
+                 <div class="setting-item">
+                    <div>
+                        <label>Dark Mode</label>
+                        <p>Reduces eye strain in low light</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="dark-mode-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div id="ai-help-view" class="content-view">
+            <header class="main-header"><h2>AI Help</h2></header>
+            <div class="chat-container">
+                <div class="chat-box" id="ai-chat-box">
+                    <p>Hello! How can I help you find new music today?</p>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="ai-input" placeholder="Ask for a genre, mood, or artist...">
+                    <button id="ai-send-btn" class="pay-btn" style="width: auto; margin-top: 0;">Send</button>
+                </div>
+            </div>
+        </div>
+        <div id="support-view" class="content-view">
+            <header class="main-header"><h2>Support</h2></header>
+            <div class="profile-options">
+                 <a href="#"><i class="fas fa-question-circle"></i> FAQ</a>
+                 <a href="#"><i class="fas fa-credit-card"></i> Billing Issues</a>
+                 <a href="#"><i class="fas fa-user-lock"></i> Account Access</a>
+                 <a href="#"><i class="fas fa-paper-plane"></i> Contact Us</a>
+            </div>
+        </div>
+        <div id="download-view" class="content-view">
+            <header class="main-header"><h2>Download MUSIX</h2></header>
+            <div class="profile-options">
+                 <a href="#"><i class="fab fa-windows"></i> Download for Windows</a>
+                 <a href="#"><i class="fab fa-apple"></i> Download for macOS</a>
+                 <a href="#"><i class="fab fa-google-play"></i> Get it on Google Play</a>
+                 <a href="#"><i class="fab fa-app-store-ios"></i> Download on the App Store</a>
+            </div>
+        </div>
+        <div id="about-view" class="content-view placeholder-page">
+            <i class="fas fa-info-circle"></i>
+            <h2>About MUSIX</h2>
+            <p>MUSIX - The Ultimate Vibe Edition. Created with passion.<br>Version 1.0.0</p>
+        </div>
+
+    </main>
+
+    <aside class="sidebar sidebar-right">
+        <div class="premium-section">
+            <i class="fas fa-gem"></i>
+            <h4>Go Premium</h4>
+            <p>Get unlimited skips and listen offline.</p>
+            <button class="premium-btn" id="premium-btn">Upgrade</button>
+        </div>
+
+        <h2 class="section-title">Friends Listening</h2>
+        <ul id="friends-activity-list" class="friends-activity-list"></ul>
+        
+        <div class="more-options-section">
+            <h2 class="section-title">More</h2>
+            <ul class="options-list">
+                <li><a href="#" class="option-link" data-view="profile-view"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                <li><a href="#" class="option-link" data-view="settings-view"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" class="option-link" data-view="ai-help-view"><i class="fas fa-magic"></i><span>AI Help</span></a></li>
+                <li><a href="#" class="option-link" data-view="support-view"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" class="option-link" data-view="download-view"><i class="fas fa-download"></i><span>Download App</span></a></li>
+                <li><a href="#" class="option-link" data-view="about-view"><i class="fas fa-info-circle"></i><span>About</span></a></li>
+                <li><a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i><span>Log Out</span></a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <footer class="player-bar">
+        <div class="player-song-info">
+            <img src="https://placehold.co/56x56/121212/b3b3b3?text=...&font=inter" alt="Album Art" id="player-album-art" class="player-album-art">
+            <div class="player-song-details">
+                <h4 id="player-song-title">Select a song</h4>
+                <p id="player-song-artist">to start listening</p>
+            </div>
+        </div>
+
+        <div class="player-controls-main">
+            <div class="controls">
+                <button id="prev-btn" class="control-btn"><i class="fas fa-backward-step"></i></button>
+                <button id="play-pause-btn" class="control-btn play-btn"><i class="fas fa-play"></i></button>
+                <button id="next-btn" class="control-btn"><i class="fas fa-forward-step"></i></button>
+            </div>
+            <div class="progress-container">
+                <span id="current-time" class="time-stamp">0:00</span>
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <span id="duration" class="time-stamp">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-extra-controls"></div>
+    </footer>
+</div>
+
+<div id="full-screen-player">
+    <button id="fs-minimize" class="control-btn"><i class="fas fa-chevron-down"></i></button>
+    <img src="" id="fs-album-art" alt="Album Art">
+    <div id="fs-song-details">
+        <h2 id="fs-song-title"></h2>
+        <p id="fs-song-artist"></p>
+    </div>
+    <div class="progress-container" style="width: 80%; max-width: 600px;">
+         <span id="fs-current-time" class="time-stamp">0:00</span>
+         <div class="progress-bar" id="fs-progress-bar">
+             <div class="progress" id="fs-progress"></div>
+         </div>
+         <span id="fs-duration" class="time-stamp">0:00</span>
+    </div>
+    <div class="controls" id="fs-controls">
+        <button id="fs-prev-btn" class="control-btn"><i class="fas fa-backward-step"></i></button>
+        <button id="fs-play-pause-btn" class="control-btn play-btn"><i class="fas fa-play"></i></button>
+        <button id="fs-next-btn" class="control-btn"><i class="fas fa-forward-step"></i></button>
+    </div>
+    <button class="lyrics-toggle" id="lyrics-toggle-btn">Show Lyrics</button>
+    <div id="lyrics-container">
+        <p id="lyrics-text">Lyrics are not available for this song.</p>
+    </div>
+</div>
+
+<div class="popup-overlay" id="song-options-popup">
+    <div class="popup-menu">
+        <div class="popup-header">
+            <img src="" id="popup-album-art" alt="">
+            <div>
+                <h4 id="popup-song-title"></h4>
+                <p id="popup-song-artist"></p>
+            </div>
+        </div>
+        <ul>
+            <li><a href="#" id="popup-like"><i class="fas fa-heart"></i> Like</a></li>
+            <li><a href="#" id="popup-add-playlist"><i class="fas fa-plus"></i> Add to Playlist</a></li>
+            <li><a href="#" id="popup-share"><i class="fas fa-share"></i> Share</a></li>
+            <li><a href="#" id="popup-details"><i class="fas fa-info-circle"></i> Details</a></li>
+        </ul>
+    </div>
+</div>
+
+
+<audio id="audio-player"></audio>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- FINAL, VERIFIED & STABLE IMAGE URLS ---
+    const database = {
+        songs: [
+            { id: 1, artist: "Anirudh", album: "Jailer", title: "Hukum", duration: "3:26", songUrl: "https://www.bensound.com/bensound-music/bensound-energy.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273b44583536f9b3b89063d8391" },
+            { id: 2, artist: "Indravathi Chauhan", album: "Pushpa: The Rise", title: "Oo Antava Oo Oo Antava", duration: "3:43", songUrl: "https://www.bensound.com/bensound-music/bensound-summer.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273469149959a826504a2779a61" },
+            { id: 3, artist: "The Weeknd", album: "After Hours", title: "Blinding Lights", duration: "3:20", songUrl: "https://www.bensound.com/bensound-music/bensound-inspire.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/e/e6/The_Weeknd_-_Blinding_Lights.png" },
+            { id: 4, artist: "Sai Vignesh", album: "Kantara", title: "Varaha Roopam", duration: "4:38", songUrl: "https://www.bensound.com/bensound-music/bensound-evolution.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273e911a5927d04a6210f22588c" },
+            { id: 5, artist: "Anirudh", album: "Leo", title: "Making of Monica", duration: "3:47", songUrl: "https://www.bensound.com/bensound-music/bensound-creativeminds.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273a5538e79c211235b0d879354" },
+            { id: 8, artist: "Ilaiyaraaja", album: "Thalapathi", title: "Sundari Kannal Oru Sethi", duration: "6:58", songUrl: "https://www.bensound.com/bensound-music/bensound-relaxing.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b27394c8e720970a751685f2f254" },
+            { id: 9, artist: "Kendrick Lamar", album: "Black Panther The Album", title: "All The Stars", duration: "3:52", songUrl: "https://www.bensound.com/bensound-music/bensound-dreams.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/1/12/Kendrick_Lamar_and_SZA_-_All_the_Stars.png" },
+            { id: 10, artist: "Hans Zimmer", album: "Inception", title: "Time", duration: "4:35", songUrl: "https://www.bensound.com/bensound-music/bensound-epic.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b2739563829b296283c713589b88" },
+            { id: 11, artist: "Hans Zimmer", album: "Interstellar", title: "Day One", duration: "3:19", songUrl: "https://www.bensound.com/bensound-music/bensound-scifi.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273c5b0a3f8118076326173494b" },
+            { id: 12, artist: "Sabrina Carpenter", album: "Espresso", title: "Espresso", duration: "2:55", songUrl: "https://www.bensound.com/bensound-music/bensound-happyrock.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/5/55/Sabrina_Carpenter_-_Espresso.png"},
+            { id: 13, artist: "Kendrick Lamar", album: "Not Like Us", title: "Not Like Us", duration: "4:34", songUrl: "https://www.bensound.com/bensound-music/bensound-hipjazz.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/6/69/Kendrick_Lamar_-_Not_Like_Us.png"},
+            { id: 14, artist: "Alan Silvestri", album: "Avengers: Endgame", title: "Main on End", duration: "3:11", songUrl: "https://www.bensound.com/bensound-music/bensound-epic.mp3", albumArtUrl: "https://i.ytimg.com/vi/F_mhWxOjxp4/maxresdefault.jpg" },
+            { id: 15, artist: "Taylor Swift", album: "The Tortured Poets Department", title: "Fortnight", duration: "3:48", songUrl: "https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/a/a2/Taylor_Swift_-_Fortnight.png"},
+            { id: 16, artist: "Anirudh", album: "Leo", title: "Naa Ready", duration: "4:09", songUrl: "https://www.bensound.com/bensound-music/bensound-funkyelement.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b27387f3479df792452c5a08994a"},
+            { id: 17, artist: "Ilaiyaraaja", album: "Nayagan", title: "Thenpandi Cheemayile", duration: "5:03", songUrl: "https://www.bensound.com/bensound-music/bensound-betterdays.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b2731c5f35365c556f082e0787e9"},
+            { id: 18, artist: "The Weeknd", album: "After Hours", title: "Save Your Tears", duration: "3:35", songUrl: "https://www.bensound.com/bensound-music/bensound-slowmotion.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/0/00/The_Weeknd_-_Save_Your_Tears.png"},
+            { id: 19, artist: "Tommy Richman", album: "Million Dollar Baby", title: "Million Dollar Baby", duration: "2:35", songUrl: "https://www.bensound.com/bensound-music/bensound-popdance.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/1/10/Tommy_Richman_-_Million_Dollar_Baby.png"},
+            { id: 20, artist: "Shaboozey", album: "A Bar Song (Tipsy)", title: "A Bar Song (Tipsy)", duration: "2:51", songUrl: "https://www.bensound.com/bensound-music/bensound-countryboy.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/5/5c/Shaboozey_-_A_Bar_Song_%28Tipsy%29.png"},
+            { id: 21, artist: "Billie Eilish", album: "Hit Me Hard and Soft", title: "Birds of a Feather", duration: "3:30", songUrl: "https://www.bensound.com/bensound-music/bensound-memories.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/d/d7/Billie_Eilish_-_Birds_of_a_Feather.png"},
+            { id: 22, artist: "Anirudh", album: "3", title: "Why This Kolaveri Di", duration: "4:02", songUrl: "https://www.bensound.com/bensound-music/bensound-ukulele.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/5/56/Why_this_kolaveri_di_single_cover.jpg"},
+            { id: 23, artist: "Anirudh", album: "Beast", title: "Arabic Kuthu", duration: "4:40", songUrl: "https://www.bensound.com/bensound-music/bensound-grooveit.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/c/c5/Arabic_Kuthu_poster.jpg"},
+            { id: 24, artist: "Anirudh", album: "Doctor", title: "Chellamma", duration: "4:16", songUrl: "https://www.bensound.com/bensound-music/bensound-love.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273b5a7532356c323288a872322"},
+            { id: 25, artist: "Anirudh", album: "Jailer", title: "Jailer Theme", duration: "1:02", songUrl: "https://www.bensound.com/bensound-music/bensound-actionable.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273b44583536f9b3b8G9063d8391"},
+            { id: 26, artist: "Ilaiyaraaja", album: "Sakalakala Vallavan", title: "Ilamai Idho Idho", duration: "4:28", songUrl: "https://www.bensound.com/bensound-music/bensound-retrosoul.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273f5d5673a5a81e3381a82e81b"},
+            { id: 27, artist: "Ilaiyaraaja", album: "Thevar Magan", title: "Potri Paadadi Ponne", duration: "4:32", songUrl: "https://www.bensound.com/bensound-music/bensound-thejazzpiano.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273d6f1233215f187a4128521d9"},
+            { id: 28, artist: "Ilaiyaraaja", album: "Nizhalgal", title: "Madai Thiranthu", duration: "4:23", songUrl: "https://www.bensound.com/bensound-music/bensound-instinct.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b2733d3d63c5a610e6a82764b54e"},
+            { id: 29, artist: "Ilaiyaraaja", album: "Moodu Pani", title: "En Iniya Pon Nilave", duration: "4:23", songUrl: "https://www.bensound.com/bensound-music/bensound-tenderness.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273010b48995e4e73f08f654366"},
+            { id: 30, artist: "The Weeknd", album: "Starboy", title: "Starboy", duration: "3:50", songUrl: "https://www.bensound.com/bensound-music/bensound-dubstep.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/3/39/The_Weeknd_-_Starboy.png"},
+            { id: 31, artist: "The Weeknd", album: "Starboy", title: "I Feel It Coming", duration: "4:29", songUrl: "https://www.bensound.com/bensound-music/bensound-popdance.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/3/39/The_Weeknd_-_Starboy.png"},
+            { id: 32, artist: "The Weeknd", album: "Starboy", title: "Die For You", duration: "4:20", songUrl: "https://www.bensound.com/bensound-music/bensound-sadday.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/3/39/The_Weeknd_-_Starboy.png"},
+            { id: 33, artist: "Metro Boomin", album: "Heroes & Villains", title: "Creepin'", duration: "3:41", songUrl: "https://www.bensound.com/bensound-music/bensound-hipjazz.mp3", albumArtUrl: "https://upload.wikimedia.org/wikipedia/en/a/ad/Metro_Boomin_-_Heroes_%26_Villains.png"},
+            { id: 34, artist: "Hans Zimmer", album: "The Dark Knight Rises", title: "The Dark Knight Trilogy Medley", duration: "6:00", songUrl: "https://www.bensound.com/bensound-music/bensound-cinematic.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273b53f6385a4a58933b95d0363"},
+            { id: 35, artist: "Hans Zimmer", album: "Pirates of the Caribbean", title: "He's a Pirate", duration: "1:30", songUrl: "https://www.bensound.com/bensound-music/bensound-adventure.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273708343a451d07c0800b7d349"},
+            { id: 36, artist: "Hans Zimmer", album: "Man of Steel", title: "Man of Steel Theme", duration: "2:50", songUrl: "https://www.bensound.com/bensound-music/bensound-rumble.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273e887e07b6b026602058b7a42"},
+            { id: 37, artist: "Hans Zimmer", album: "Zack Snyder's Justice League", title: "Wonder Woman's Wrath", duration: "4:06", songUrl: "https://www.bensound.com/bensound-music/bensound-theduel.mp3", albumArtUrl: "https://i.scdn.co/image/ab67616d0000b273523ba213380d12b0784224c6"}
+        ],
+        artists: {
+            "Anirudh": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Anirudh_Ravichander_at_the_Jawan_Pre-Release_Event.jpg",
+            "Ilaiyaraaja": "https://upload.wikimedia.org/wikipedia/commons/4/46/Ilaiyaraaja_at_the_audiolaunch_of_Aadhalal_Kadhal_Seiveer.jpg",
+            "The Weeknd": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/The_Weeknd_August_2023.png/800px-The_Weeknd_August_2023.png",
+            "Hans Zimmer": "https://upload.wikimedia.org/wikipedia/commons/3/36/Hans_Zimmer_2022.jpg",
+            "Kendrick Lamar": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Kendrick_Lamar_performing_at_the_2023_Governors_Ball_%28headshot%29.jpg/800px-Kendrick_Lamar_performing_at_the_2023_Governors_Ball_%28headshot%29.jpg",
+            "Sabrina Carpenter": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Sabrina_Carpenter_-_Espresso_Yourself_NYC.jpg/800px-Sabrina_Carpenter_-_Espresso_Yourself_NYC.jpg",
+            "Taylor Swift": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/191125_Taylor_Swift_at_the_2019_American_Music_Awards.png/800px-191125_Taylor_Swift_at_the_2019_American_Music_Awards.png",
+            "Alan Silvestri": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Alan_Silvestri_by_Gage_Skidmore.jpg/800px-Alan_Silvestri_by_Gage_Skidmore.jpg",
+        }
+    };
+
+    const friends = [
+        { name: "Priya", avatar: "https://images.unsplash.com/photo-1593104547489-5cfb3839a3b5?w=50&h=50&fit=crop&q=80", listeningTo: "Hukum", likedSongs: [1, 12, 18, 22, 26, 30] },
+        { name: "Arun", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=50&h=50&fit=crop&q=80", listeningTo: "Blinding Lights", likedSongs: [3, 10, 14, 23, 28, 32, 35] },
+        { name: "Kavitha", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=50&h=50&fit=crop&q=80", listeningTo: "Varaha Roopam", likedSongs: [4, 8, 29, 17, 27, 31, 2] },
+    ];
+    
+    // --- DOM ELEMENTS ---
+    const audioPlayer = document.getElementById('audio-player');
+    const friendsActivityList = document.getElementById('friends-activity-list');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const libraryLinks = document.querySelectorAll('.library-link');
+    const playlistLinks = document.querySelectorAll('.playlist-link');
+    const optionLinks = document.querySelectorAll('.option-link');
+    const contentViews = document.querySelectorAll('.content-view');
+    const createPlaylistBtn = document.getElementById('create-playlist-btn');
+    const logoutLink = document.getElementById('logout-link');
+    const playerAlbumArt = document.getElementById('player-album-art');
+    const playerSongTitle = document.getElementById('player-song-title');
+    const playerSongArtist = document.getElementById('player-song-artist');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progress = document.getElementById('progress');
+    const progressBar = document.getElementById('progress-bar');
+    const currentTimeEl = document.getElementById('current-time');
+    const durationEl = document.getElementById('duration');
+    const homeHeader = document.getElementById('home-header');
+    const playlistHeader = document.getElementById('playlist-header');
+    const playlistDirectorImg = document.getElementById('playlist-director-img');
+    const searchInput = document.getElementById('search-input');
+    const artistsGridContainer = document.getElementById('artists-grid-container');
+    const albumsGridContainer = document.getElementById('albums-grid-container');
+    const premiumBtn = document.getElementById('premium-btn');
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const fullScreenPlayer = document.getElementById('full-screen-player');
+    const minimizePlayerBtn = document.getElementById('fs-minimize');
+    const playerSongInfo = document.querySelector('.player-song-info');
+    const songOptionsPopup = document.getElementById('song-options-popup');
+
+
+    let currentPlaylist = database.songs.slice(0, 8); // ForYou is a slice of all songs
+    let currentSongIndex = 0;
+    let isPlaying = false;
+
+    function renderSongList(songArray, containerElement) {
+        containerElement.innerHTML = '';
+        songArray.forEach((song, index) => {
+            const li = document.createElement('li');
+            li.className = 'song-item';
+            li.dataset.songIndex = index;
+            li.dataset.songId = song.id;
+            li.innerHTML = `
+                <img src="${song.albumArtUrl}" alt="${song.title}">
+                <div class="song-item-details"><h4>${song.title}</h4></div>
+                <p class="song-item-artist">${song.artist}</p>
+                <button class="song-item-more"><i class="fas fa-ellipsis-h"></i></button>
+                <p class="song-item-duration">${song.duration}</p>`;
+            
+            li.addEventListener('click', (e) => {
+                if (e.target.closest('.song-item-more')) return;
+                currentPlaylist = songArray;
+                loadSong(index);
+                playSong();
+            });
+            li.querySelector('.song-item-more').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openSongOptions(song);
+            });
+            containerElement.appendChild(li);
+        });
+    }
+    
+    function loadFriendsActivity() {
+        friendsActivityList.innerHTML = '';
+        friends.forEach(friend => {
+            const li = document.createElement('li');
+            li.className = 'friend-activity-item';
+            li.dataset.friendName = friend.name;
+            li.innerHTML = `
+                <img src="${friend.avatar}" alt="${friend.name}">
+                <div class="friend-info">
+                    <h4>${friend.name}</h4>
+                    <p><i class="fas fa-music"></i>${friend.listeningTo}</p>
+                </div>`;
+            li.addEventListener('click', () => navigateToFriendPlaylist(friend));
+            friendsActivityList.appendChild(li);
+        });
+    }
+    
+    function navigateToView(viewId) {
+        contentViews.forEach(view => view.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        document.querySelectorAll('.nav-link, .library-link, .playlist-link, .option-link').forEach(link => link.classList.remove('active'));
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToView(link.dataset.view);
+            link.classList.add('active');
+            homeHeader.style.backgroundImage = 'none';
+        });
+    });
+
+    playlistLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const playlistKey = link.dataset.playlist;
+            const playlistData = database[playlistKey];
+            navigateToView('playlist-view');
+            link.classList.add('active');
+            
+            playlistHeader.querySelector('h2').textContent = link.textContent;
+            playlistHeader.querySelector('p').textContent = `The best of ${link.textContent}.`;
+            renderSongList(playlistData.songs, document.getElementById('playlist-song-list'));
+            playlistHeader.style.backgroundImage = `url('${playlistData.songs[0].albumArtUrl}')`;
+            playlistDirectorImg.src = playlistData.directorImage;
+        });
+    });
+
+    libraryLinks.forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const view = link.dataset.view;
+            navigateToView(view);
+            link.classList.add('active');
+
+            if(view === 'artists-view'){
+                 renderArtistsGrid();
+            } else if (view === 'albums-view'){
+                 renderAlbumsGrid();
+            } else if (link.dataset.playlist === 'likedSongs') {
+                const likedSongs = database.songs.filter(song => [1, 3, 12, 14, 29].includes(song.id));
+                playlistHeader.querySelector('h2').textContent = "Liked Songs";
+                playlistHeader.querySelector('p').textContent = `Your collection of liked tracks.`;
+                renderSongList(likedSongs, document.getElementById('playlist-song-list'));
+                playlistHeader.style.backgroundImage = `url('${likedSongs[0].albumArtUrl}')`;
+                playlistDirectorImg.src = "https://images.unsplash.com/photo-1517230878791-4d28214057c2?w=50&h=50&fit=crop&q=80";
+            }
+        });
+    });
+
+    optionLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToView(link.dataset.view);
+            link.classList.add('active');
+        });
+    });
+
+    premiumBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateToView('premium-view');
+    });
+
+    function navigateToFriendPlaylist(friend) {
+        const friendLikedSongs = database.songs.filter(song => friend.likedSongs.includes(song.id));
+        navigateToView('playlist-view');
+        
+        playlistHeader.querySelector('h2').textContent = `${friend.name}'s Liked Songs`;
+        playlistHeader.querySelector('p').textContent = `A collection of tracks liked by ${friend.name}.`;
+        renderSongList(friendLikedSongs, document.getElementById('playlist-song-list'));
+        playlistHeader.style.backgroundImage = `url('${friendLikedSongs[0].albumArtUrl}')`;
+        playlistDirectorImg.src = friend.avatar;
+    }
+    
+    function loadSong(index) {
+        currentSongIndex = index;
+        const song = currentPlaylist[index];
+        playerAlbumArt.src = song.albumArtUrl;
+        playerSongTitle.textContent = song.title;
+        playerSongArtist.textContent = song.artist;
+        audioPlayer.src = song.songUrl;
+
+        // Update Full Screen Player
+        document.getElementById('fs-album-art').src = song.albumArtUrl;
+        document.getElementById('fs-song-title').textContent = song.title;
+        document.getElementById('fs-song-artist').textContent = song.artist;
+        
+        updatePlayingIndicator();
+    }
+    
+    function playSong() {
+        if (!audioPlayer.src || audioPlayer.src.includes('placehold.co')) return;
+        isPlaying = true;
+        playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        document.getElementById('fs-play-pause-btn').innerHTML = '<i class="fas fa-pause"></i>';
+        audioPlayer.play();
+    }
+
+    function pauseSong() {
+        isPlaying = false;
+        playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+        document.getElementById('fs-play-pause-btn').innerHTML = '<i class="fas fa-play"></i>';
+        audioPlayer.pause();
+    }
+    
+    function togglePlayPause() {
+        if (!audioPlayer.src || audioPlayer.src.includes('placehold.co')) return;
+        isPlaying ? pauseSong() : playSong();
+    }
+
+    function prevSong() {
+        currentSongIndex = (currentSongIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+        loadSong(currentSongIndex);
+        playSong();
+    }
+    
+    function nextSong() {
+        currentSongIndex = (currentSongIndex + 1) % currentPlaylist.length;
+        loadSong(currentSongIndex);
+        playSong();
+    }
+    
+    function updateProgress(e) {
+        const { duration, currentTime } = e.srcElement;
+        const progressPercent = (currentTime / duration) * 100;
+        progress.style.width = `${progressPercent}%`;
+        document.getElementById('fs-progress').style.width = `${progressPercent}%`;
+        
+        durationEl.textContent = formatTime(duration);
+        currentTimeEl.textContent = formatTime(currentTime);
+        document.getElementById('fs-duration').textContent = formatTime(duration);
+        document.getElementById('fs-current-time').textContent = formatTime(currentTime);
+    }
+    
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return '0:00';
+        const minutes = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function setProgress(e) {
+        const width = this.clientWidth;
+        const clickX = e.offsetX;
+        const duration = audioPlayer.duration;
+        if(duration) audioPlayer.currentTime = (clickX / width) * duration;
+    }
+
+    function updatePlayingIndicator() {
+        const currentSong = currentPlaylist[currentSongIndex];
+        if (!currentSong) return;
+        
+        document.querySelectorAll('.song-item').forEach(item => {
+            const parentView = item.closest('.content-view');
+            if (item.dataset.songId == currentSong.id && parentView && parentView.classList.contains('active')) {
+                item.classList.add('playing');
+            } else {
+                item.classList.remove('playing');
+            }
+        });
+    }
+
+    function showNotification(message) {
+        const existingNotif = document.querySelector('.notification');
+        if (existingNotif) existingNotif.remove();
+        
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => { notification.remove(); }, 3000);
+    }
+    
+    function renderArtistsGrid() {
+        artistsGridContainer.innerHTML = '';
+        Object.entries(database.artists).forEach(([name, imageUrl]) => {
+            const artistEl = document.createElement('div');
+            artistEl.className = 'grid-item artist-item';
+            artistEl.innerHTML = `<img src="${imageUrl}" alt="${name}"><h4>${name}</h4>`;
+            artistEl.addEventListener('click', () => navigateToArtist(name));
+            artistsGridContainer.appendChild(artistEl);
+        });
+    }
+
+    function renderAlbumsGrid() {
+        const albums = {};
+        database.songs.forEach(song => {
+            if (!albums[song.album]) {
+                albums[song.album] = {
+                    name: song.album,
+                    artist: song.artist,
+                    imageUrl: song.albumArtUrl
+                };
+            }
+        });
+        
+        albumsGridContainer.innerHTML = '';
+        Object.values(albums).forEach(album => {
+            const albumEl = document.createElement('div');
+            albumEl.className = 'grid-item';
+            albumEl.innerHTML = `<img src="${album.imageUrl}" alt="${album.name}"><h4>${album.name}</h4><p>${album.artist}</p>`;
+            albumEl.addEventListener('click', () => navigateToAlbum(album.name));
+            albumsGridContainer.appendChild(albumEl);
+        });
+    }
+
+    function navigateToArtist(artistName) {
+        const artistSongs = database.songs.filter(s => s.artist.includes(artistName));
+        navigateToView('playlist-view');
+        
+        playlistHeader.querySelector('h2').textContent = artistName;
+        playlistHeader.querySelector('p').textContent = `The best of ${artistName}.`;
+        renderSongList(artistSongs, document.getElementById('playlist-song-list'));
+        playlistHeader.style.backgroundImage = `url('${artistSongs[0].albumArtUrl}')`;
+        playlistDirectorImg.src = database.artists[artistName];
+    }
+    
+    function navigateToAlbum(albumName){
+        const albumSongs = database.songs.filter(s => s.album === albumName);
+        navigateToView('playlist-view');
+        
+        playlistHeader.querySelector('h2').textContent = albumName;
+        playlistHeader.querySelector('p').textContent = `From the album: ${albumName}`;
+        renderSongList(albumSongs, document.getElementById('playlist-song-list'));
+        playlistHeader.style.backgroundImage = `url('${albumSongs[0].albumArtUrl}')`;
+        playlistDirectorImg.src = albumSongs[0].albumArtUrl;
+    }
+    
+    function handleAiHelp() {
+        const input = document.getElementById('ai-input');
+        const chatBox = document.getElementById('ai-chat-box');
+        const userMessage = input.value;
+        if (!userMessage.trim()) return;
+
+        chatBox.innerHTML += `<p><strong>You:</strong> ${userMessage}</p>`;
+        input.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        setTimeout(() => {
+            let aiResponse = 'I can help with that. ';
+            if (userMessage.toLowerCase().includes('sad')) {
+                aiResponse += 'You might like some soulful melodies by Ilaiyaraaja.';
+            } else if (userMessage.toLowerCase().includes('party')) {
+                 aiResponse += 'Check out the "Trending Now" playlist for some upbeat tracks!';
+            } else if (userMessage.toLowerCase().includes('focus')) {
+                 aiResponse += 'The Hans Zimmer playlist is great for concentration.';
+            } else {
+                 aiResponse += 'I can find playlists by mood (sad, party, focus) or genre. What are you looking for?';
+            }
+            chatBox.innerHTML += `<p><strong>AI:</strong> ${aiResponse}</p>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 1000);
+    }
+    
+    function openSongOptions(song) {
+        document.getElementById('popup-album-art').src = song.albumArtUrl;
+        document.getElementById('popup-song-title').textContent = song.title;
+        document.getElementById('popup-song-artist').textContent = song.artist;
+        songOptionsPopup.classList.add('active');
+    }
+
+
+    // --- EVENT LISTENERS ---
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    prevBtn.addEventListener('click', prevSong);
+    nextBtn.addEventListener('click', nextSong);
+    audioPlayer.addEventListener('timeupdate', updateProgress);
+    audioPlayer.addEventListener('ended', nextSong);
+    progressBar.addEventListener('click', setProgress);
+    audioPlayer.addEventListener('play', updatePlayingIndicator);
+    audioPlayer.addEventListener('pause', () => { 
+        document.querySelectorAll('.song-item').forEach(item => item.classList.remove('playing'));
+    });
+    
+    searchInput.addEventListener('input', () => { showNotification('Search functionality coming soon!'); });
+    
+    document.querySelectorAll('.subscribe-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateToView('payment-view'));
+    });
+    
+    document.querySelector('.payment-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        showNotification('Thank you for subscribing!');
+        navigateToView('home-view');
+    });
+
+    createPlaylistBtn.addEventListener('click', (e) => { e.preventDefault(); showNotification('Creating a new playlist...'); });
+    logoutLink.addEventListener('click', (e) => { e.preventDefault(); showNotification('Logging out...'); });
+    
+    darkModeToggle.addEventListener('change', () => {
+        document.body.classList.toggle('light-mode');
+    });
+    
+    document.getElementById('language-select').addEventListener('change', (e) => {
+        showNotification(`Language changed to ${e.target.value}`);
+    });
+
+    document.getElementById('ai-send-btn').addEventListener('click', handleAiHelp);
+    document.getElementById('ai-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleAiHelp();
+    });
+
+    playerSongInfo.addEventListener('click', () => fullScreenPlayer.classList.add('active'));
+    minimizePlayerBtn.addEventListener('click', () => fullScreenPlayer.classList.remove('active'));
+    
+    // Full Screen Player Controls
+    document.getElementById('fs-play-pause-btn').addEventListener('click', togglePlayPause);
+    document.getElementById('fs-prev-btn').addEventListener('click', prevSong);
+    document.getElementById('fs-next-btn').addEventListener('click', nextSong);
+    document.getElementById('fs-progress-bar').addEventListener('click', setProgress);
+    
+    document.getElementById('lyrics-toggle-btn').addEventListener('click', (e) => {
+        const lyricsContainer = document.getElementById('lyrics-container');
+        const isVisible = lyricsContainer.style.display === 'block';
+        lyricsContainer.style.display = isVisible ? 'none' : 'block';
+        e.target.textContent = isVisible ? 'Show Lyrics' : 'Hide Lyrics';
+    });
+
+    songOptionsPopup.addEventListener('click', (e) => {
+        if (e.target === songOptionsPopup) {
+            songOptionsPopup.classList.remove('active');
+        }
+    });
+
+
+    function init() {
+        renderSongList(database.songs.slice(0, 8), document.getElementById('home-song-list'));
+        loadFriendsActivity();
+    }
+    
+    init();
+});
+</script>
+
+</body>
+</html>
+
